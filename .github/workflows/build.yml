@@ -1,23 +1,59 @@
-name: Build PinoyPlaneHub
+
+name: Build PinoyPlaneHub APK
+
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - run: unzip -o app.zip
-      - uses: actions/setup-java@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check app.zip
+        run: |
+          if [ ! -f app.zip ]; then
+            echo "ERROR: app.zip not found in repository root."
+            exit 1
+          fi
+          unzip -t app.zip
+
+      - name: Extract app.zip
+        run: unzip -o app.zip
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Verify APK
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: APK was not generated."
+            find . -path '*/build/outputs/apk/*' -type f
+            exit 1
+          fi
+          ls -lh "$APK"
+
+      - name: Upload PinoyPlaneHub APK
+        uses: actions/upload-artifact@v4
         with:
-          name: PinoyPlaneHub
+          name: PinoyPlaneHub-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
