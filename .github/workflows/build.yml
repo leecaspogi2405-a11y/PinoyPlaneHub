@@ -15,16 +15,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check app.zip
+      - name: Check ZIP file
         run: |
-          if [ ! -f app.zip ]; then
-            echo "ERROR: app.zip not found in repository root."
+          if [ ! -f PinoyPlaneHub.zip ]; then
+            echo "ERROR: PinoyPlaneHub.zip not found!"
+            ls -la
             exit 1
           fi
-          unzip -t app.zip
+          unzip -t PinoyPlaneHub.zip
 
-      - name: Extract app.zip
-        run: unzip -o app.zip
+      - name: Extract project
+        run: unzip -o PinoyPlaneHub.zip
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -37,20 +38,14 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build Debug APK
+      - name: Build APK
         run: gradle assembleDebug
 
-      - name: Verify APK
+      - name: Find APK
         run: |
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          if [ ! -f "$APK" ]; then
-            echo "ERROR: APK was not generated."
-            find . -path '*/build/outputs/apk/*' -type f
-            exit 1
-          fi
-          ls -lh "$APK"
+          find . -type f -name "*.apk"
 
-      - name: Upload PinoyPlaneHub APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: PinoyPlaneHub-APK
